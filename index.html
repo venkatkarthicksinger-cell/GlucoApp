@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlucoApp - Blood Sugar Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        .records {
+            margin-top: 30px;
+        }
+        
+        .record-item {
+            background-color: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #4CAF50;
+            border-radius: 4px;
+        }
+        
+        .record-item p {
+            margin: 5px 0;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🩺 GlucoApp - Blood Sugar Tracker</h1>
+        
+        <div class="form-group">
+            <label for="bloodSugar">Blood Sugar Level (mg/dL):</label>
+            <input type="number" id="bloodSugar" placeholder="Enter your blood sugar reading">
+        </div>
+        
+        <div class="form-group">
+            <label for="timestamp">Time:</label>
+            <input type="datetime-local" id="timestamp">
+        </div>
+        
+        <div class="form-group">
+            <label for="notes">Notes:</label>
+            <input type="text" id="notes" placeholder="Add any notes (optional)">
+        </div>
+        
+        <button onclick="addRecord()">Add Record</button>
+        
+        <div class="records" id="records">
+            <h2>Your Records</h2>
+            <div id="recordsList"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Load records from localStorage
+        function loadRecords() {
+            const recordsList = document.getElementById('recordsList');
+            const records = JSON.parse(localStorage.getItem('glucoRecords')) || [];
+            
+            recordsList.innerHTML = '';
+            records.forEach((record, index) => {
+                const recordDiv = document.createElement('div');
+                recordDiv.className = 'record-item';
+                recordDiv.innerHTML = `
+                    <p><strong>Blood Sugar:</strong> ${record.bloodSugar} mg/dL</p>
+                    <p><strong>Time:</strong> ${new Date(record.timestamp).toLocaleString()}</p>
+                    ${record.notes ? `<p><strong>Notes:</strong> ${record.notes}</p>` : ''}
+                `;
+                recordsList.appendChild(recordDiv);
+            });
+        }
+        
+        // Add new record
+        function addRecord() {
+            const bloodSugar = document.getElementById('bloodSugar').value;
+            const timestamp = document.getElementById('timestamp').value;
+            const notes = document.getElementById('notes').value;
+            
+            if (!bloodSugar || !timestamp) {
+                alert('Please fill in blood sugar level and time');
+                return;
+            }
+            
+            const records = JSON.parse(localStorage.getItem('glucoRecords')) || [];
+            records.unshift({
+                bloodSugar: bloodSugar,
+                timestamp: timestamp,
+                notes: notes
+            });
+            
+            localStorage.setItem('glucoRecords', JSON.stringify(records));
+            
+            // Clear form
+            document.getElementById('bloodSugar').value = '';
+            document.getElementById('timestamp').value = '';
+            document.getElementById('notes').value = '';
+            
+            loadRecords();
+        }
+        
+        // Load records on page load
+        loadRecords();
+    </script>
+</body>
+</html>
